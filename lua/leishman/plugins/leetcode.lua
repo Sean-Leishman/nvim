@@ -22,12 +22,14 @@ if len(rows) < 2: sys.exit("not signed in")
 print("LEETCODE_SESSION=%%s; csrftoken=%%s" %% (rows["LEETCODE_SESSION"], rows["csrftoken"]))
 ]]
 
-local function sync_cookie()
+-- `cb(success)` matches cmd.cookie_prompt's contract (used by re-login on expiry)
+local function sync_cookie(cb)
 	local out = vim.fn.system({ "python3", "-c", extract:format(cookie_db) })
 
 	if vim.v.shell_error ~= 0 then
-		vim.notify("Sign in to leetcode.com in your browser, then :LeetLogin again", vim.log.levels.WARN)
+		vim.notify("Sign in to leetcode.com in your browser, then press sign in again", vim.log.levels.WARN)
 		vim.fn.jobstart({ "xdg-open", "https://leetcode.com/accounts/login/" }, { detach = true })
+		pcall(cb, false)
 		return
 	end
 
@@ -38,6 +40,7 @@ local function sync_cookie()
 	end
 
 	local err = require("leetcode.cache.cookie").set(vim.trim(out))
+	pcall(cb, not err)
 	if err then
 		vim.notify("leetcode: " .. err, vim.log.levels.ERROR)
 	else
@@ -69,6 +72,10 @@ return {
 		},
 		config = function(_, opts)
 			require("leetcode").setup(opts)
+			-- start menu's "Sign in" button + expired-session re-login now pull from the
+			-- browser. Menu pages capture this at require time, which happens after this.
+			-- ponytail: `:Leet cookie update` still captured the paste prompt -- manual fallback.
+			require("leetcode.command").cookie_prompt = sync_cookie
 			vim.api.nvim_create_user_command("LeetLogin", sync_cookie, {
 				desc = "Sign in to leetcode.nvim using the browser's cookie",
 			})
