@@ -12,6 +12,7 @@ return {
 			{ "<leader>r", group = "replace (spectre)" },
 			{ "<leader>d", group = "debug" },
 			{ "<leader>x", group = "trouble" },
+			{ "<leader>c", group = "code review" },
 		},
 	},
 }
