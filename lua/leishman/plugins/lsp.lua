@@ -5,6 +5,19 @@ return {
 		commit = "4da89f3",
 		config = function()
 			require("mason").setup()
+			-- Formatters for conform: mason-lspconfig only installs language servers.
+			-- Not mason's is_installed(), which stays true after an install that was cut short.
+			local missing = vim.tbl_filter(function(name)
+				return vim.fn.executable(name) == 0
+			end, { "ruff", "stylua" })
+			if #missing > 0 then
+				local registry = require("mason-registry")
+				registry.refresh(function()
+					for _, name in ipairs(missing) do
+						registry.get_package(name):install()
+					end
+				end)
+			end
 		end,
 	},
 	{
@@ -289,14 +302,10 @@ return {
 					local bufnr = ev.buf
 					local bufopts = { buffer = bufnr, silent = true }
 
-					vim.keymap.set("n", "<space>ch", "<cmd>ClangdSwitchSourceHeader<cr>", bufopts)
-					vim.keymap.set("n", "<space>ct", "<cmd>ClangdTypeHierarchy<cr>", bufopts)
-					vim.keymap.set("n", "<space>cs", "<cmd>ClangdSymbolInfo<cr>", bufopts)
-
-					vim.api.nvim_buf_create_user_command(bufnr, "ClangdRestart", function()
-						vim.lsp.stop_client(client.id)
-						vim.cmd("LspStart clangd")
-					end, {})
+					vim.keymap.set("n", "<space>ch", "<cmd>LspClangdSwitchSourceHeader<cr>", bufopts)
+					vim.keymap.set("n", "<space>ct", function()
+						vim.lsp.buf.typehierarchy("subtypes")
+					end, bufopts)
 
 					vim.api.nvim_buf_create_user_command(bufnr, "ClangdFindCompileCommands", function()
 						local project_root = get_project_root(bufnr)

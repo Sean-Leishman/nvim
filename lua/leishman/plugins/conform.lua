@@ -6,7 +6,7 @@ return {
 				formatters_by_ft = {
 					lua = { "stylua" },
 					-- Conform will run multiple formatters sequentially
-					python = { "ruff_fix", "ruff_format", "black" },
+					python = { "ruff_fix", "ruff_format" },
 					-- clangd has clang-format built in; "prefer" makes conform use it
 					-- instead of the `*` trimmers below (which otherwise satisfy the
 					-- `fallback` check and stop clangd from ever formatting).
