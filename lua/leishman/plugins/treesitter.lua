@@ -1,23 +1,18 @@
 return {
 	{
 		"nvim-treesitter/nvim-treesitter",
+		lazy = false, -- it does not support lazy-loading
 		build = ":TSUpdate",
-		event = { "BufReadPost", "BufNewFile" }, -- Load on buffer read/new
-		cmd = { "TSInstall", "TSBufEnable", "TSBufDisable", "TSModuleInfo" },
-		opts = {
-			-- LazyVim config for treesitter
-			indent = { enable = true }, ---@type lazyvim.TSFeat
-			highlight = { enable = true }, ---@type lazyvim.TSFeat
-			folds = { enable = true }, ---@type lazyvim.TSFeat
-			ensure_installed = {
+		config = function()
+			require("nvim-treesitter").install({
 				"bash",
 				"c",
+				"cpp",
 				"diff",
 				"html",
 				"javascript",
 				"jsdoc",
 				"json",
-				"jsonc",
 				"lua",
 				"luadoc",
 				"luap",
@@ -27,6 +22,7 @@ return {
 				"python",
 				"query",
 				"regex",
+				"rust",
 				"toml",
 				"tsx",
 				"typescript",
@@ -34,7 +30,13 @@ return {
 				"vimdoc",
 				"xml",
 				"yaml",
-			},
-		},
+			})
+			vim.api.nvim_create_autocmd("FileType", {
+				callback = function()
+					-- Errors for a filetype with no parser, which then keeps the regex highlighting.
+					pcall(vim.treesitter.start)
+				end,
+			})
+		end,
 	},
 }

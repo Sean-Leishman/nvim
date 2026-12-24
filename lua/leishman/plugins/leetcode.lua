@@ -53,7 +53,7 @@ end
 return {
 	{
 		"kawre/leetcode.nvim",
-		-- ponytail: no `build = ":TSUpdate html"` -- html is already in treesitter's ensure_installed
+		-- ponytail: no `build = ":TSUpdate html"` -- treesitter.lua already installs html
 		dependencies = {
 			"nvim-telescope/telescope.nvim",
 			"nvim-lua/plenary.nvim",
