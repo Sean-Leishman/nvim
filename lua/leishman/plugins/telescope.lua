@@ -50,7 +50,9 @@ return {
 		},
 		dependencies = { "nvim-lua/plenary.nvim" },
 		config = function()
-			require("telescope").setup({})
+			require("telescope").setup({
+				defaults = { dynamic_preview_title = true }, -- the file's path
+			})
 		end,
 	},
 }

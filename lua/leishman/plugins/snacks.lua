@@ -1,5 +1,7 @@
--- Only the image module: renders images and ```mermaid blocks (via mmdc) in
--- markdown buffers. Needs a kitty-graphics terminal and tmux allow-passthrough.
+-- The image module: renders images and ```mermaid blocks (via mmdc) in markdown
+-- buffers. Needs a kitty-graphics terminal and tmux allow-passthrough.
+-- The picker module: only for vim.ui.select, so code actions (gra, <F4>) and other
+-- menus are a popup. Files, grep and LSP lists stay with Telescope.
 return {
 	"folke/snacks.nvim",
 	priority = 1000,
@@ -19,5 +21,6 @@ return {
 	end,
 	opts = {
 		image = { enabled = true },
+		picker = { enabled = true },
 	},
 }

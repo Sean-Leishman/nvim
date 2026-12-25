@@ -142,10 +142,34 @@ return {
 			vim.keymap.set("n", "]d", "<cmd>lua vim.diagnostic.goto_next()<cr>")
 
 			vim.keymap.set("n", "K", "<cmd>lua vim.lsp.buf.hover()<cr>", opts)
-			vim.keymap.set("n", "gd", "<cmd>lua vim.lsp.buf.definition()<cr>", opts)
-			vim.keymap.set("n", "gD", "<cmd>lua vim.lsp.buf.declaration()<cr>", opts)
-			vim.keymap.set("n", "gi", "<cmd>lua vim.lsp.buf.implementation()<cr>", opts)
-			vim.keymap.set("n", "go", "<cmd>lua vim.lsp.buf.type_definition()<cr>", opts)
+			-- Lists of places open in a Telescope popup with a preview, not the quickfix
+			-- window; a single result is jumped to. File names only, so the code fits: the
+			-- preview's title has the path.
+			for lhs, list in pairs({
+				gd = "lsp_definitions",
+				gi = "lsp_implementations",
+				gri = "lsp_implementations",
+				go = "lsp_type_definitions",
+				grt = "lsp_type_definitions",
+				grr = "lsp_references",
+				gO = "lsp_document_symbols",
+			}) do
+				vim.keymap.set("n", lhs, function()
+					require("telescope.builtin")[list]({ path_display = { "tail" }, trim_text = true })
+				end, { desc = "Telescope " .. list })
+			end
+			-- Telescope has no list of declarations: show it the quickfix list.
+			vim.keymap.set("n", "gD", function()
+				vim.lsp.buf.declaration({
+					on_list = function(list)
+						vim.fn.setqflist({}, " ", list)
+						if #list.items == 1 then
+							return vim.cmd.cfirst()
+						end
+						require("telescope.builtin").quickfix({ prompt_title = list.title, path_display = { "tail" }, trim_text = true })
+					end,
+				})
+			end, { desc = "Declaration" })
 			-- `gr` (references) is intentionally NOT mapped: Neovim 0.11 ships a
 			-- built-in `grr` for references, and a custom `gr` mapping just shadows
 			-- the `gr*` prefix (grr/gra/grn/gri/grt), adding a timeoutlen delay.
